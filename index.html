@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Videos en carpeta</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #000;
+        color: #fff;
+        padding: 24px;
+      }
+      h1 { margin-top: 0; }
+      .list { display: flex; flex-direction: column; gap: 10px; }
+      a {
+        color: #fff;
+        text-decoration: none;
+        padding: 12px 14px;
+        border: 1px solid #333;
+        border-radius: 8px;
+        background: #111;
+      }
+      a:hover { background: #222; }
+      video {
+        width: 100%;
+        max-width: 900px;
+        margin-top: 20px;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Videos disponibles</h1>
+    <div id="videos" class="list"></div>
+
+    <video id="player" controls playsinline></video>
+
+    <script>
+      const videosDiv = document.getElementById('videos');
+      const player = document.getElementById('player');
+
+      async function loadVideos() {
+        try {
+          const response = await fetch('/api/videos');
+          const videos = await response.json();
+
+          videosDiv.innerHTML = '';
+
+          if (videos.length === 0) {
+            const empty = document.createElement('p');
+            empty.textContent = 'No hay videos en la carpeta todavía.';
+            videosDiv.appendChild(empty);
+            return;
+          }
+
+          videos.forEach((video) => {
+            const a = document.createElement('a');
+            a.href = '#';
+            a.textContent = video;
+            a.addEventListener('click', (e) => {
+              e.preventDefault();
+              player.src = `videos/${encodeURIComponent(video)}`;
+              player.load();
+              player.play().catch(() => {});
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            videosDiv.appendChild(a);
+          });
+        } catch (error) {
+          videosDiv.innerHTML = '<p>No se pudo cargar la lista de videos.</p>';
+          console.error(error);
+        }
+      }
+
+      loadVideos();
+    </script>
+  </body>
+</html>
